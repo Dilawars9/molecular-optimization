@@ -4,9 +4,9 @@
 
 A molecule has a downhill force. You follow it, solve the electronic problem again, and the energy goes **up**. What went wrong? In these notebooks you can inspect the proposed displacement, recompute the energy and change the rule that picked the step.
 
-**Chapters 01–14 are available.** Read the complete chapters on GitHub or run the experiments in Google Colab. Each notebook builds its own geometries and includes the derivations, Python implementation, numerical checks, interactive figures and references.
+**Chapters 01–19 are available.** Read the complete chapters on GitHub or run the experiments in Google Colab. Each notebook builds its own geometries and includes the derivations, Python implementation, numerical checks, interactive figures and references.
 
-[Begin with Chapter 01](chapters/01-energy-landscapes.md) · [Open the first notebook in Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/01-energy-landscapes.ipynb) · [Build a geometry optimizer](#peroxide-from-start-to-finish) · [Compare optimizers](#one-molecule-eight-runs) · [Explore the roadmap](#roadmap-beyond-chapter-14) · [Reading guide](REFERENCES.md)
+[Begin with Chapter 01](chapters/01-energy-landscapes.md) · [Open the first notebook in Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/01-energy-landscapes.ipynb) · [Build a geometry optimizer](#peroxide-from-start-to-finish) · [Compare optimizers](#one-molecule-eight-runs) · [Compare HCN reaction paths](#one-reaction-four-methods) · [Explore the roadmap](#roadmap-beyond-chapter-19) · [Reading guide](REFERENCES.md)
 
 ![Computed water surface with three optimization paths and a comparison of gradient norms](figures/04-gradient-descent-1.png)
 
@@ -18,7 +18,7 @@ A molecule has a downhill force. You follow it, solve the electronic problem aga
 
 | Your goal | Suggested route | What to do along the way |
 | --- | --- | --- |
-| Learn the subject in order | 01–03 → 04–06 → 07–08 → 09–11 → 12–14 | Predict the sign of each change before running the next cell. Keep a log of the function calls and failed trials. |
+| Learn the subject in order | 01–03 → 04–06 → 07–08 → 09–11 → 12–14 → 15–17 → 18–19 | Predict the sign of each change before running the next cell. Keep a log of the function calls and failed trials. |
 | Understand a geometry optimization log | [01](chapters/01-energy-landscapes.md) → [04](chapters/04-gradient-descent.md) → [05](chapters/05-line-search.md) → [08](chapters/08-trust-regions.md) | Distinguish a force threshold, a rejected move and a small energy change. |
 | Check a gradient or a Hessian | [03](chapters/03-derivatives.md) → [02](chapters/02-hessian.md) → [06](chapters/06-newton.md) | Compare a derivative against displacements, verify the tensor ordering and transform the curvature to a bond angle. |
 | Implement a working optimizer | [04](chapters/04-gradient-descent.md) → [05](chapters/05-line-search.md) → [07](chapters/07-quasi-newton.md) | Write a function that returns an energy and a gradient. Use it unchanged with descent and BFGS. |
@@ -26,6 +26,8 @@ A molecule has a downhill force. You follow it, solve the electronic problem aga
 | Run a torsion scan | [09](chapters/09-molecular-coordinates.md) → [13](chapters/13-constrained-scans.md) → [14](chapters/14-geometry-optimizer.md) | Compare rigid, constrained and unrestricted peroxide geometries. |
 | Put the pieces together | [07](chapters/07-quasi-newton.md) → [11](chapters/11-back-transformation.md) → [12](chapters/12-model-hessians.md) → [14](chapters/14-geometry-optimizer.md) | Build an internal-coordinate optimizer and audit it against geomeTRIC. |
 | Prepare for saddle points and reaction paths | [02](chapters/02-hessian.md) → [06](chapters/06-newton.md) → [08](chapters/08-trust-regions.md) | Find an imaginary mode, examine an indefinite Hessian and follow both signs of an unstable displacement. |
+| Find a saddle from one geometry | [15](chapters/15-mode-following.md) → [16](chapters/16-rational-function.md) → [17](chapters/17-intrinsic-reaction-coordinate.md) | Choose the uphill direction, verify the Hessian index and establish connectivity. |
+| Start with two known minima | [18](chapters/18-nudged-elastic-band.md) → [19](chapters/19-string-and-geodesics.md) → [16](chapters/16-rational-function.md) | Initialize a path, relax it, then decide whether a sampled maximum deserves a saddle search. |
 
 **Before you start**
 
@@ -104,6 +106,50 @@ Explain why a planar peroxide loses a direction if you keep only pair distances.
 
 The lowest sampled relaxed energy in 13 is at 120°. The free optimizer in 14 finds about 115°. Use the 15° scan spacing to explain the difference. Then compare the fixed 60° result from both chapters. The two calculations enforce the same constraint using different coordinate algorithms.
 
+### Stage VI · Find a transition structure and establish connectivity
+
+| Chapter and full text | Build from the equations | Run or inspect |
+| --- | --- | --- |
+| [15 · Saddle points and mode following](chapters/15-mode-following.md) | Locate the planar ammonia saddle without imposing planarity. Track the umbrella mode by overlap, test the frequency against PySCF and relax both signs. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/15-mode-following.ipynb) · [Notebook](notebooks/15-mode-following.ipynb) |
+| [16 · Partitioned rational function optimization](chapters/16-rational-function.md) | Derive the two augmented eigenproblems. Find the HCN ⇌ HNC saddle and identify the exchanging C–F bonds in F⁻ + CH₃F. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/16-rational-function.ipynb) · [Notebook](notebooks/16-rational-function.ipynb) |
+| [17 · Following the intrinsic reaction coordinate](chapters/17-intrinsic-reaction-coordinate.md) | Launch both mass-weighted branches, halve the midpoint step and compare with independently optimized linear HCN and HNC. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/17-intrinsic-reaction-coordinate.ipynb) · [Notebook](notebooks/17-intrinsic-reaction-coordinate.ipynb) |
+
+![HCN to HNC saddle geometry and the energies on both mass-weighted downhill paths](figures/17-intrinsic-reaction-coordinate-2.png)
+
+**Checkpoint**
+
+At the HCN saddle the H–C distance is about 0.299 Å shorter than H–N. Does equality of these distances locate the barrier? In [17](chapters/17-intrinsic-reaction-coordinate.md) the equal-distance structure lies about 5.25 kcal/mol below the saddle on the HNC side. Find it by moving the point slider and check the interpolation in the worked investigation.
+
+### Stage VII · Build a path from two minima
+
+| Chapter and full text | Build from the equations | Run or inspect |
+| --- | --- | --- |
+| [18 · Nudged elastic bands and climbing images](chapters/18-nudged-elastic-band.md) | Build the energy-weighted tangent, solve the coupled NEB force equations with Broyden updates and check the climbing image with a Cartesian Hessian. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/18-nudged-elastic-band.ipynb) · [Notebook](notebooks/18-nudged-elastic-band.ipynb) |
+| [19 · String methods and geodesic interpolation](chapters/19-string-and-geodesics.md) | Differentiate a regularized distance embedding, fit a path by Gauss–Newton and relax electronic strings at two image counts. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/19-string-and-geodesics.ipynb) · [Notebook](notebooks/19-string-and-geodesics.ipynb) |
+
+**Checkpoint**
+
+Hide the reference saddle energy. Use the true gradient, perpendicular gradient, spacing and maximum displacement to decide what each solver has achieved. In [18](chapters/18-nudged-elastic-band.md) switch between NEB and Climbing at image 3. In [19](chapters/19-string-and-geodesics.md) follow the same label while the string relaxes.
+
+## One reaction, four methods
+
+**HCN ⇌ HNC at RHF/6-31G(d)** connects the last four chapters. Run them independently or compare the saved outputs. H, C and N keep their indices throughout. All energies below are relative to optimized HCN, in kcal/mol.
+
+| Calculation | What the algorithm receives | Forward barrier or highest sampled energy | What to verify |
+| --- | --- | ---: | --- |
+| [Partitioned RFO](chapters/16-rational-function.md) | One bent guess | 52.159 | Small Cartesian gradient and one imaginary frequency near 1227 cm⁻¹ |
+| [IRC](chapters/17-intrinsic-reaction-coordinate.md) | The saddle from 16 | 52.159 at the supplied saddle | Both branches lead to the intended minima. The saddle is an input here. |
+| [NEB, 9 images](chapters/18-nudged-elastic-band.md) | Two endpoints and a bowed guess | 48.686 | A small perpendicular force can coexist with a large tangential slope. |
+| [Climbing image, 9 images](chapters/18-nudged-elastic-band.md) | The relaxed band | 52.159 | Check all nine Cartesian gradient components, then count negative modes. |
+| [Simplified string, 9 images](chapters/19-string-and-geodesics.md) | Geodesic initial path | 48.446 | Measure the residual normal force after redistribution. |
+| [Simplified string, 17 images](chapters/19-string-and-geodesics.md) | Fresh, finer initial path | 52.155 | A node samples the crest closely. Test stationarity separately. |
+
+![Comparison of two string resolutions with update sizes and normal forces](figures/19-string-and-geodesics-2.png)
+
+The reverse electronic barrier is **39.564 kcal/mol** and HNC lies **12.594 kcal/mol** above HCN. The finer IRC ends within 0.00011 Å of the optimized pair distances, yet halving the step changes individual distances by up to 0.031 Å along the shared path. Endpoint agreement alone leaves uncertainty in intermediate structures.
+
+**What transfers between the chapters?** The electronic model stays fixed. The IRC uses the isotope mass metric. The band and string use a scaled triatomic coordinate system, and the geodesic initializer uses distances alone to describe the chemistry. Intermediate trajectories can differ. These electronic energies omit vibrational and thermal corrections and are intended for checking algorithms within this model.
+
 ## Peroxide from start to finish
 
 The capstone starts with an asymmetric, distorted geometry. The teaching optimizer and geomeTRIC both call PySCF at RHF/6-31G(d). The comparison checks the geometry algorithms on a common surface. It does not measure agreement with experiment.
@@ -145,13 +191,12 @@ Counts come from the saved runs. They include the initial point and rejected tri
 
 After the baseline, define `q_alt = geometry(1.05,100.)` and pass it to a copy of each driver. In 05, replace the initial `q0.copy()` in that copy with `q_alt.copy()`. Keep the same basis, convergence criteria and chart. Record accepted moves, rejected trials, derivative calls, final energy, geometry and maximum Cartesian gradient. The worked examples include assertions specific to the published starting point, so run a new driver call after the baseline. Explain any disagreement before comparing performance.
 
-## Roadmap beyond Chapter 14
+## Roadmap beyond Chapter 19
 
 The following topics are **planned**. The chapter numbers indicate the proposed order and may evolve with the molecular examples.
 
 | Stage | Planned chapters | Practical goal |
 | --- | --- | --- |
-| Transition states and reaction paths | **15** saddle classification and mode following · **16** rational function optimization · **17** intrinsic reaction coordinates · **18** nudged elastic bands and climbing images · **19** string methods and geodesic paths | Locate an index-one saddle, verify its unstable mode and establish which minima it connects. |
 | Modern methods | **20** Hessian-vector products and large-scale solvers · **21** Gaussian-process surrogates · **22** machine-learned potentials and preconditioning · **23** benchmark design and failure analysis | Measure savings in expensive electronic evaluations and check candidate structures against a reference surface. |
 | Excited-state surfaces | **24** excited-state gradients and state tracking · **25** excited-state minima · **26** crossing seams and branching spaces · **27** conical intersection optimization | Track electronic identity along a geometry update and distinguish a state minimum from a crossing. |
 
@@ -160,6 +205,10 @@ The following topics are **planned**. The chapter numbers indicate the proposed 
 **Colab**
 
 Use the Colab link for any chapter and select **Runtime → Run all** on a CPU. A GPU is unnecessary. Chapter 14 installs geomeTRIC 1.1.1 for its reference calculation. Each notebook installs additional packages and generates its own molecular data. GitHub shows precomputed frames. Colab and local Jupyter activate the controls when the cells run. If a runtime disconnects, rerun the cells from the top.
+
+**Budget for reaction paths**
+
+Chapter 17 is the longest integration. Its saved coarse and fine traces required 877 and 978 new electronic gradients. Allow several minutes and keep the kernel alive. The two strings in 19 used 156 and 330 new gradients. For quick exploration use the Markdown figures and printed tables first. Once a notebook has run, the sliders reuse computed structures.
 
 **Local Jupyter**
 
@@ -173,12 +222,14 @@ python -m jupyter lab notebooks
 
 **Reproduce and verify**
 
-The [notebooks](notebooks) are the editable sources for the [Markdown chapters](chapters) and [figures](figures). The first command below verifies that the committed exports match the saved outputs. The second reruns a chapter, including its scientific assertions, and updates those files. Omit `--only 07` to rebuild all fourteen. The last command runs the notebooks again, changes the widget values and checks that the plots respond.
+The [notebooks](notebooks) are the editable sources for the [Markdown chapters](chapters) and [figures](figures). The first command below verifies that the committed exports match the saved outputs. The second reruns a chapter, including its scientific assertions, and updates those files. Omit `--only 07` to rebuild all nineteen. The last command runs the notebooks again, changes the widget values and checks that the plots respond.
 
 ```bash
 python tools/chapters.py --check
 python tools/chapters.py --run --only 07
 python tools/test_controls.py
+# Or test the new interactive controls only
+python tools/test_controls.py --only 15 16 17 18 19
 ```
 
 Numerical libraries can change the last digits, eigenvector signs and precise search histories. A failed SCF calculation or a switch of electronic state needs investigation before interpreting a geometry step. The small basis sets keep the experiments practical. Compare computed geometries and frequencies within the specified model.

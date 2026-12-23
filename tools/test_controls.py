@@ -1,4 +1,5 @@
 """Exercise each notebook's live widget observers in a clean Jupyter kernel."""
+import argparse
 import os
 from pathlib import Path
 
@@ -29,7 +30,14 @@ def change_values():
     assert not plt.get_fignums()
 """
 
-for path in sorted((ROOT / "notebooks").glob("*.ipynb")):
+paths = sorted((ROOT / "notebooks").glob("*.ipynb"))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--only", nargs="+", choices=[p.stem[:2] for p in paths],
+                    help="Run just these chapters, for example --only 15 16")
+args = parser.parse_args()
+for path in paths:
+    if args.only and path.stem[:2] not in args.only:
+        continue
     book = nb.read(path, as_version=4)
     targets = [c for c in book.cells if c.cell_type == "code" and "\nexplore(" in c.source]
     assert len(targets) == 1

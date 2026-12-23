@@ -86,6 +86,22 @@ The constrained example in 14 locks one primitive by its index. Compare this cho
 - [NIST isotope masses](https://physics.nist.gov/PhysRefData/Compositions/index.html) and [SciPy constants](https://docs.scipy.org/doc/scipy/reference/constants.html) give the inputs for the unit conversion in 02.
 - [PySCF geometry optimization](https://pyscf.org/user/geomopt.html) connects analytic gradients to production optimizers. Compare their stopping criteria to the explicit Cartesian stationarity test in 02.
 
+## Transition structures and reaction paths
+
+Read the method and the chemical example together. The electronic energies and force histories are computed in the notebooks. The papers supply algorithmic context and examples at their own levels of theory.
+
+| Chapter | Method and example | Question to take back to the code |
+| --- | --- | --- |
+| [15 · Mode following](chapters/15-mode-following.md) | [Baker (1986)](https://doi.org/10.1002/jcc.540070402) and [PySCF vibrational analysis](https://github.com/pyscf/pyscf/blob/v2.15.0/pyscf/hessian/thermo.py) | Why do unit masses work for the saddle search while the frequency check requires isotope masses? |
+| [16 · Partitioned RFO](chapters/16-rational-function.md) | [Banerjee et al. (1985)](https://doi.org/10.1021/j100247a015), [geomeTRIC transition states](https://geometric.readthedocs.io/en/latest/transition.html) and [Wladkowski et al. on fluoride exchange (1994)](https://doi.org/10.1021/j100102a018) | Which two shifted systems are solved? Why would the mean of the C–F distances miss substitution? |
+| [17 · IRC](chapters/17-intrinsic-reaction-coordinate.md) | [Fukui (1981)](https://doi.org/10.1021/ar00072a001), [Ishida et al. on HNC → HCN (1977)](https://doi.org/10.1063/1.434152) and [Gonzalez and Schlegel (1989)](https://doi.org/10.1063/1.456010) | How does a constrained path step differ from the explicit midpoint step? Which quantities change with isotope mass? |
+| [18 · NEB](chapters/18-nudged-elastic-band.md) | [Henkelman and Jónsson on tangents (2000)](https://doi.org/10.1063/1.1323224), [Henkelman et al. on climbing images (2000)](https://doi.org/10.1063/1.1329672) and [Broyden (1965)](https://doi.org/10.1090/S0025-5718-1965-0198670-6) | Which force component is removed and then restored with the opposite sign? Why restart the inverse Jacobian? |
+| [19 · Strings and geodesics](chapters/19-string-and-geodesics.md) | [E, Ren and Vanden-Eijnden (2007)](https://doi.org/10.1063/1.2720838), [Zhu, Thompson and Martínez (2019)](https://doi.org/10.1063/1.5090303) and [geodesic-interpolate](https://github.com/virtualzx-nad/geodesic-interpolate) | Where does the first electronic gradient enter? Which quantities distinguish a well-spaced string from a stationary structure? |
+
+### Compare the implementations
+
+Start with [PySCF's RHF gradient](https://github.com/pyscf/pyscf/blob/v2.15.0/pyscf/grad/rhf.py) and follow its nine Cartesian components through `fg` in 17 and `evaluate` in 18–19. The former divides by square roots of mass. The latter multiplies by a fixed chart Jacobian transpose. The same molecule can have different downhill curves under those two metrics. Compare `forces` with [ASE's NEB source](https://gitlab.com/ase/ase/-/blob/master/ase/mep/neb.py) and `residual` with the geodesic reference implementation. The notebooks use a fixed climbing index after the first relaxation and a custom regularized embedding for the initial string.
+
 ## Further reading on reaction paths
 
-The ammonia scan in 02 probes one line through a saddle. A path between two minima is a separate optimization problem. [Reproducible orchestration of best practices for reaction path optimization with the nudged elastic band (2026)](https://doi.org/10.1016/j.mex.2026.103899) gives a workflow perspective. [Locating Ab Initio Transition States via Approximate Geodesics on Machine Learned Potential Energy Surfaces](https://arxiv.org/abs/2507.17968) is a research extension on path initialization. These methods are reading suggestions for later chapters.
+The ammonia scan in 02 probes one line through a saddle. A path between two minima is a separate optimization problem. [Reproducible orchestration of best practices for reaction path optimization with the nudged elastic band (2026)](https://doi.org/10.1016/j.mex.2026.103899) gives a workflow perspective. [Locating Ab Initio Transition States via Approximate Geodesics on Machine Learned Potential Energy Surfaces](https://arxiv.org/abs/2507.17968) is a research extension on path initialization. Compare the computational budget of those approaches with the gradient counts in 17–19.

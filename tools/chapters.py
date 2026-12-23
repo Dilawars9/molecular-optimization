@@ -63,7 +63,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--run", action="store_true")
     group.add_argument("--check", action="store_true")
-    parser.add_argument("--only", choices=[f"{i:02d}" for i in range(1, 15)], default="")
+    parser.add_argument("--only", choices=[f"{i:02d}" for i in range(1, 20)], default="")
     args = parser.parse_args()
     for path in sorted((ROOT / "notebooks").glob(args.only + "*.ipynb")):
         chapter(path, args.run, args.check)
