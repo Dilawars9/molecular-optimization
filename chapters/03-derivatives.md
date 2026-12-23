@@ -159,7 +159,14 @@ g_{A\alpha}=\sum_{\mu\nu}D_{\mu\nu}h^{A\alpha}_{\mu\nu}
 -W_{\mu\nu}S^{(1)}_{\alpha\mu\nu}\right]+g^{\rm nuc}_{A\alpha}.
 ```
 
-For the nuclear piece, differentiating $1/R_{AB}$ yields $-({\bf R}_A-{\bf R}_B)/R_{AB}^3$. Compute it independently. The sums below use real symmetric densities. A general Kohn–Sham gradient also needs the exchange–correlation derivatives and appropriate treatment of the integration grid.
+For the nuclear piece, apply the chain rule to each pair and include the product of nuclear charges.
+
+```math
+\nabla_{\mathbf R_A}\frac{Z_A Z_B}{R_{AB}} =
+-\frac{Z_A Z_B(\mathbf R_A-\mathbf R_B)}{R_{AB}^3}.
+```
+
+Compute this contribution independently. The sums below use real symmetric densities. A general Kohn–Sham gradient also needs the exchange–correlation derivatives and appropriate treatment of the integration grid.
 
 ```python
 core_x = grad.hcore_generator(mf.mol)
@@ -357,7 +364,7 @@ h 1e-06   max column error 1.90e-05   scalar error 3.21e-02
 
 ## 7 · Build an energy that can be differentiated automatically
 
-Automatic differentiation (AD) applies the chain rule to the elementary operations of a program. For a scalar output $E$, reverse mode starts with $\bar E=1$. For every intermediate $v=f(u)$, add $\bar v\,\partial f/\partial u$ to the adjoint $\bar u$. If an intermediate contributes through several paths, the contributions add. For instance $E=2h+J+1/R$ sends adjoints 2 to $h$, 1 to $J$ and a direct contribution $-1/R^2$ to $R$.
+Automatic differentiation (AD) applies the chain rule to the elementary operations of a program. For a scalar output $E$, reverse mode starts with $\bar E=1$. For every intermediate $v=f(u)$, add $\bar v \partial f/\partial u$ to the adjoint $\bar u$. If an intermediate contributes through several paths, the contributions add. For instance $E=2h+J+1/R$ sends adjoints 2 to $h$, 1 to $J$ and a direct contribution $-1/R^2$ to $R$.
 
 We implement a full **H₂/STO-3G restricted bonding determinant** using Autograd-compatible array operations. PySCF supplies the basis parameters and independent reference results. No derivatives of the compiled PySCF solver are assumed.
 
@@ -411,7 +418,7 @@ Let $K_{ij}=N_i N_j e^{-\mu|A-B|^2}$ include primitive normalizations. Integrati
 T_{ij}=\mu\left(3-2\mu|A-B|^2\right) S_{ij}.
 ```
 
-To integrate Coulomb kernels use $1/r=(2/\sqrt{\pi})\int_0^\infty e^{-u^2r^2}\,du$. Completing another square around a nucleus $C$ gives a factor $(\pi/(p+u^2))^{3/2}$ and exponent $-pu^2|P-C|^2/(p+u^2)$. Substitute $t=u/\sqrt{p+u^2}$ to get
+To integrate Coulomb kernels use $1/r=(2/\sqrt{\pi})\int_0^\infty e^{-u^2r^2} du$. Completing another square around a nucleus $C$ gives a factor $(\pi/(p+u^2))^{3/2}$ and exponent $-pu^2|P-C|^2/(p+u^2)$. Substitute $t=u/\sqrt{p+u^2}$ to get
 
 ```math
 F_0(T)=\int_0^1e^{-Tt^2}\,dt,\qquad
@@ -534,11 +541,11 @@ Max absolute discrepancy in energy, gradient and Hessian
 
 ## 11 · Worked challenge, differentiate an optimized geometry
 
-Introduce a small constant tensile load $f$ by replacing $E$ with $E-fR$. How sensitive is a local minimum $R_*(f)$ to the load? At stationarity $E'(R_*)-f=0$. Differentiate this equation implicitly to obtain
+Introduce a small constant tensile load $f$ by replacing $E$ with $E-fR$. How sensitive is a local minimum $R_{\mathrm{eq}}(f)$ to the load? At stationarity $E'(R_{\mathrm{eq}})-f=0$. Differentiate this equation implicitly to obtain
 
 ```math
-E''(R_*)\frac{dR_*}{df}-1=0,\qquad
-\frac{dR_*}{df}=\frac{1}{E''(R_*)}.
+E''(R_{\mathrm{eq}})\frac{dR_{\mathrm{eq}}}{df}-1=0,\qquad
+\frac{dR_{\mathrm{eq}}}{df}=\frac{1}{E''(R_{\mathrm{eq}})}.
 ```
 
 A soft bond responds more strongly. A near-zero curvature makes the implicit problem poorly conditioned. This argument follows a local branch. A linear tensile term would make the energy unbounded at arbitrarily large separation. Use a bracket surrounding the well and verify positive curvature.
