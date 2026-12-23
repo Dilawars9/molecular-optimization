@@ -50,6 +50,36 @@ Read [Nocedal and Wright](https://doi.org/10.1007/978-0-387-40065-5) alongside t
 - In 07, compare the relative curvature test with [SciPy BFGS](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.BFGS.html) and its exception strategies.
 - In 08, compare a dense trust-region solve with the Hessian-product interfaces in the [SciPy optimization tutorial](https://docs.scipy.org/doc/scipy/tutorial/optimize.html).
 
+## Internal coordinates and the peroxide calculations
+
+These papers cover different parts of the geometry problem. The numerical values in the chapters come from the notebooks' own calculations. The peroxide example uses RHF/6-31G(d) so the rigid, constrained and unrestricted results share one electronic model.
+
+| Chapter | Reading | Question to take back to the code |
+| --- | --- | --- |
+| [09 · Torsion conventions](chapters/09-molecular-coordinates.md) | [Senent, Fernández-Herrera and Smeyers (2000)](https://doi.org/10.1016/S1386-1425(99)00267-X) | What information beyond a rigid electronic energy scan enters the calculation of torsional energy levels? |
+| [10 · Redundancy](chapters/10-wilson-matrix.md) | [Pulay and Fogarasi (1992)](https://doi.org/10.1063/1.462844) and [Bakken and Helgaker (2002)](https://doi.org/10.1063/1.1515483) | Why can two internal gradients describe exactly the same Cartesian force? Inspect the null space and projectors. |
+| [11 · Finite steps](chapters/11-back-transformation.md) | [Kabsch (1976)](https://doi.org/10.1107/S0567739476001873) and [Hermes et al. (2021)](https://doi.org/10.1063/5.0060146) | Compare the effect of removing rigid motions with the problem of reaching a finite target on a curved coordinate manifold. |
+| [12 · Initial curvature](chapters/12-model-hessians.md) | [Lindh et al. (1995)](https://doi.org/10.1016/0009-2614(95)00646-L) and [the numerical parameter table](https://trygvehelgaker.no/Publications/JChemPhys_117_09160_2002.pdf#page=6) | Which stiffnesses change when only the OO length changes? Which couplings does the diagonal model omit? |
+| [13 · Constrained scans](chapters/13-constrained-scans.md) | [Qiu et al. (2020)](https://doi.org/10.1063/5.0009232) | How could a different initial conformer or propagation direction change a relaxed profile? |
+| [14 · Geometry optimizer](chapters/14-geometry-optimizer.md) | [Wang and Song (2016)](https://doi.org/10.1063/1.4952956) and [geomeTRIC's implementation guide](https://geometric.readthedocs.io/en/latest/how-it-works.html) | Which components do the teaching and reference runs share? Which decisions about coordinates, curvature and acceptance are independent? |
+
+### Trace the production reference
+
+Follow [PySCF's geometry interface](https://github.com/pyscf/pyscf/blob/v2.15.0/pyscf/geomopt/geometric_solver.py) into [geomeTRIC's coordinate definitions](https://github.com/leeping/geomeTRIC/blob/master/geometric/internal.py) and [optimization loop](https://github.com/leeping/geomeTRIC/blob/master/geometric/optimize.py). For the actual installed versions, run this after the installation cell in Chapter 14.
+
+```python
+import inspect
+import geometric
+from geometric.internal import InternalCoordinates
+from pyscf.geomopt import geometric_solver
+
+print(geometric.__version__)
+print(inspect.getsource(geometric_solver.kernel))
+print(inspect.getsource(InternalCoordinates.wilsonB))
+```
+
+The constrained example in 14 locks one primitive by its index. Compare this choice with the [geomeTRIC constraints documentation](https://geometric.readthedocs.io/en/latest/constraints.html), which uses a separate input file and one-based atom numbering.
+
 ## Implementation companions
 
 - [Goings on molecular integrals](https://joshuagoings.com/assets/integrals.pdf) and [Autograd source](https://github.com/HIPS/autograd) support the last experiment in 03. The Gaussian implementation is restricted to s functions on two hydrogen centers.
