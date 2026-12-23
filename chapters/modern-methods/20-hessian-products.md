@@ -364,7 +364,7 @@ Soft admixture 0.001 Ritz estimate and residual (np.float64(0.030808433869621135
 
 ## 8 · Scaling and sources
 
-For dimension $m$ and $k$ products, the stored Krylov basis and action columns cost order $mk$. The small diagonalization costs order $k^3$ at the last iteration. Keeping only the conjugate-gradient recurrence requires a few length-$m$ arrays. This audit deliberately uses a small system where all six modes can be checked. For large molecules even a dense complement $Q$ is expensive. Apply the projector as $v-R(R^Tv)$ using only the few orthonormal rigid columns $R$, and restrict iterates to the projected space.
+For dimension $m$ and $k$ products, the stored Krylov basis and action columns cost order $mk$. The small diagonalization costs order $k^3$ at the last iteration. Keeping only the conjugate-gradient recurrence requires a few arrays of length $m$. This audit deliberately uses a small system where all six modes can be checked. For large molecules even a dense complement $Q$ is expensive. Apply the projector as $v-R(R^Tv)$ using only the few orthonormal rigid columns $R$, and restrict iterates to the projected space.
 
 - [Lanczos (1950)](https://doi.org/10.6028/jres.045.026) and [Steihaug (1983)](https://doi.org/10.1137/0720042) motivate the eigenvalue and trust-region algorithms.
 - In [PySCF RHF Hessians](https://github.com/pyscf/pyscf/blob/v2.15.0/pyscf/hessian/rhf.py) compare `gen_hop` with `hess_elec`. Locate the call to [coupled-perturbed Hartree–Fock](https://github.com/pyscf/pyscf/blob/v2.15.0/pyscf/scf/cphf.py).

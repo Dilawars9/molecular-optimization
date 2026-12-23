@@ -177,7 +177,13 @@ This is the adjoint idea behind a Z-vector gradient. We use PySCF for this respo
 
 ## 4 · Decide what a state label means
 
-Two AO bases at different geometries have cross overlap $S^{AB}_{\mu\nu}=\langle\chi_\mu^A|\chi_\nu^B\rangle$. Build the transition tensor $T=\sqrt{2}C_o X C_v^T$ with the restricted PySCF convention. The normalized similarity used here is
+Two AO bases at different geometries have cross overlap
+
+```math
+S^{AB}_{\mu\nu}=\langle\chi_\mu^A|\chi_\nu^B\rangle.
+```
+
+Build the transition tensor $T=\sqrt{2}C_o X C_v^T$ with the restricted PySCF convention. The normalized similarity used here is
 
 ```math
 M_{IJ}=\sum_{\mu\nu\lambda\eta}
