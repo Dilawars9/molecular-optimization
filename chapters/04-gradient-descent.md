@@ -14,7 +14,7 @@ Fix oxygen at the origin, keep equal OH lengths and put H atoms at $(a,0,b)$ and
 \|\delta x\|^2=2(\delta a^2+\delta b^2)=\|\delta q\|^2 .
 ```
 
-This preserves the length of a displacement in our fixed frame. Scaling each independent hydrogen displacement by one instead would change the learning rate. The inverse map uses $r=\lVert q\rVert/\sqrt{2}$ and $\theta=2\operatorname{atan2}(q_1,q_2)$ with the angle measured from the bisector. The chart assumes positive coordinates. It excludes the asymmetric stretch and allows no rigid motion.
+This preserves the length of a displacement in our fixed frame. Scaling each independent hydrogen displacement by one instead would change the learning rate. The inverse map uses $r=\lVert q\rVert/\sqrt{2}$ and $\theta=2\mathrm{atan2}(q_1,q_2)$ with the angle measured from the bisector. The chart assumes positive coordinates. It excludes the asymmetric stretch and allows no rigid motion.
 
 By virtual work $dE=g_x^T P dq$, hence $g=P^Tg_x$. In particular the first component is the difference of hydrogen x gradients divided by $\sqrt{2}$. The second uses the sum of their z gradients. Symmetry alone never substitutes for checking the final Cartesian gradient.
 

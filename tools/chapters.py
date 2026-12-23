@@ -26,6 +26,8 @@ def chapter(path, run, check):
         if cell.cell_type == "markdown":
             md = re.sub(r"(?ms)^\$\$\n(.*?)\n\$\$$", r"```math\n\1\n```", cell.source)
             assert "$$" not in md
+            if r"\operatorname{" in md:
+                raise ValueError(f"{path.name}: GitHub blocks operatorname. Use mathrm instead.")
             parts.append(md)
             continue
         assert cell.execution_count is not None

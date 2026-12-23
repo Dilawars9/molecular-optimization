@@ -158,7 +158,7 @@ The first term is nonnegative. Either the multiplier vanishes or the chosen step
 
 ## 4 · Reduce a matrix problem to a scalar root
 
-Diagonalize $B=U\operatorname{diag}(d_i)U^T$ and write $b=U^Tg$. For $\lambda\gt\max(0,-d_{\min})$ all denominators are positive,
+Diagonalize $B=U\mathrm{diag}(d_i)U^T$ and write $b=U^Tg$. For $\lambda\gt\max(0,-d_{\min})$ all denominators are positive,
 
 ```math
 s_i^{\rm eig}=-\frac{b_i}{d_i+\lambda},\qquad
