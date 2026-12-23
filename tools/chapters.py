@@ -34,7 +34,8 @@ def chapter(path, run, check):
             if out.output_type == "stream":
                 assert out.name == "stdout", out.text
                 if out.text.strip():
-                    parts.append("```text\n" + out.text.rstrip() + "\n```")
+                    clean = "\n".join(line.rstrip() for line in out.text.rstrip().splitlines())
+                    parts.append("```text\n" + clean + "\n```")
             elif "image/png" in out.get("data", {}):
                 count += 1
                 name = f"{path.stem}-{count}.png"
@@ -60,7 +61,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--run", action="store_true")
     group.add_argument("--check", action="store_true")
-    parser.add_argument("--only", choices=["01", "02", "03"], default="")
+    parser.add_argument("--only", choices=[f"{i:02d}" for i in range(1, 9)], default="")
     args = parser.parse_args()
     for path in sorted((ROOT / "notebooks").glob(args.only + "*.ipynb")):
         chapter(path, args.run, args.check)
