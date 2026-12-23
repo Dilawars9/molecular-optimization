@@ -10,13 +10,13 @@ os.environ.pop("MO_BATCH", None)
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = """
 # Intercept only the final display. Trigger actual ipywidgets value changes.
-records = []
+_probe_displays = []
 def display(obj):
-    records.append(obj)
+    _probe_displays.append(obj)
 
 def change_values():
-    box = next(item for item in records if isinstance(item, widgets.VBox))
-    assert isinstance(records[-1], Image)
+    box = next(item for item in _probe_displays if isinstance(item, widgets.VBox))
+    assert isinstance(_probe_displays[-1], Image)
     for control in box.children[:-1]:
         if isinstance(control, widgets.ToggleButtons):
             values = list(control.options)
@@ -24,9 +24,9 @@ def change_values():
             values = [control.min, control.max]
         for value in values:
             if value != control.value:
-                before = records[-1].data
+                before = _probe_displays[-1].data
                 control.value = value
-                assert before != records[-1].data, (control.description, value)
+                assert before != _probe_displays[-1].data, (control.description, value)
     assert not plt.get_fignums()
 """
 
@@ -44,5 +44,5 @@ for path in paths:
     cell = targets[0]
     cell.source = PROBE + "\n" + cell.source + "\nchange_values()"
     NotebookClient(book, timeout=600, kernel_name="python3",
-                   store_widget_state=False).execute()
+                   store_widget_state=True).execute()
     print(path.stem, "widget callbacks passed", flush=True)

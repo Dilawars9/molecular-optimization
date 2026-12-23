@@ -1,0 +1,14 @@
+# Molecular coordinates and optimization
+
+[All topics](../../LEARNING.md) · [Theory](../../THEORY.md) · [References](../../REFERENCES.md)
+
+| Read the full chapter | Helpful first | What you will calculate | Run |
+| --- | --- | --- | --- |
+| [09 · Cartesian and internal coordinates](../../chapters/molecular-optimization/09-molecular-coordinates.md) | [01](../../chapters/foundations/01-energy-landscapes.md) | Construct signed peroxide torsions. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/09-molecular-coordinates.ipynb) |
+| [10 · The Wilson B matrix and redundant coordinates](../../chapters/molecular-optimization/10-wilson-matrix.md) | [03](../../chapters/foundations/03-derivatives.md) · [09](../../chapters/molecular-optimization/09-molecular-coordinates.md) | Derive the Wilson matrix and identify redundancy. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/10-wilson-matrix.ipynb) |
+| [11 · From an internal step to Cartesian atoms](../../chapters/molecular-optimization/11-back-transformation.md) | [10](../../chapters/molecular-optimization/10-wilson-matrix.md) | Iterate a nonlinear Cartesian back-transformation. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/11-back-transformation.ipynb) |
+| [12 · Model Hessians and coordinate scaling](../../chapters/molecular-optimization/12-model-hessians.md) | [06](../../chapters/classical-optimization/06-newton.md) · [10](../../chapters/molecular-optimization/10-wilson-matrix.md) | Build and scale geometry-dependent force constants. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/12-model-hessians.ipynb) |
+| [13 · Constraints and relaxed torsion scans](../../chapters/molecular-optimization/13-constrained-scans.md) | [05](../../chapters/classical-optimization/05-line-search.md) · [11](../../chapters/molecular-optimization/11-back-transformation.md) | Preserve a constraint while relaxing the remaining coordinates. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/13-constrained-scans.ipynb) |
+| [14 · Building a molecular geometry optimizer](../../chapters/molecular-optimization/14-geometry-optimizer.md) | [07](../../chapters/classical-optimization/07-quasi-newton.md) · [11](../../chapters/molecular-optimization/11-back-transformation.md) · [12](../../chapters/molecular-optimization/12-model-hessians.md) | Check an internal-coordinate solver against geomeTRIC. | [Colab](https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/14-geometry-optimizer.ipynb) |
+
+[08 · Trust regions and the hard case](../../chapters/classical-optimization/08-trust-regions.md) · [15 · Saddle points and mode following](../../chapters/transition-states/15-mode-following.md)

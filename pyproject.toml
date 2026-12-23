@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insideopt"
+version = "0.1.0"
+description = "Teaching implementations for molecular optimization"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pyscf==2.15.0", "matplotlib>=3.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

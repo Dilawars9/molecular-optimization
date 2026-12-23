@@ -11,6 +11,33 @@ from nbclient import NotebookClient
 ROOT = Path(__file__).resolve().parents[1]
 
 
+PRE = ["", "1", "1", "1 3", "4", "2 3", "5 6", "6", "1", "3 9", "10", "6 10",
+       "5 11", "7 11 12", "2 6", "8 15", "15 16", "15 17", "10 18", "2 8",
+       "3 8", "7 10", "21 22", "1 3", "7 24", "2 24", "10 26", "26", "1 24",
+       "13 29", "7 9", "2 31", "1 32"]
+
+TOPICS = {
+    "foundations": range(1, 4),
+    "classical-optimization": range(4, 9),
+    "molecular-optimization": range(9, 15),
+    "transition-states": range(15, 20),
+    "modern-methods": range(20, 24),
+    "excited-states": range(24, 31),
+    "conformers": range(31, 34),
+}
+
+
+def topic(number):
+    return next(name for name, numbers in TOPICS.items() if number in numbers)
+
+
+def organized(md):
+    def nested(m):
+        return f"/chapters/{topic(int(m[1]))}/{m[1]}-"
+    return re.sub(r"/chapters/(\d\d)-", nested, md).replace(
+        "](../figures/", "](../../figures/")
+
+
 def chapter(path, run, check):
     book = nb.read(path, as_version=4)
     if run:
@@ -46,7 +73,36 @@ def chapter(path, run, check):
             else:
                 raise ValueError(str(out)[:300])
     assert count >= 2
-    save(ROOT / "chapters" / (path.stem + ".md"), ("\n\n".join(parts) + "\n").encode(), check)
+    md = "\n\n".join(parts) + "\n"
+    number = int(path.stem[:2])
+    chapters = ROOT / "chapters"
+    if number <= 19:
+        # Retain the complete text at every previously published URL.
+        save(chapters / (path.stem + ".md"), md.encode(), check)
+    folder = chapters / topic(number)
+    if not check:
+        folder.mkdir(exist_ok=True)
+    nested = organized(md)
+    def neighbor(i, label):
+        match = next((ROOT / "notebooks").glob(f"{i:02d}-*.ipynb"), None)
+        return f"[{label}{i:02d}](../{topic(i)}/{match.stem}.md)" if match else ""
+
+    title, body = nested.split("\n", 1)
+    needs = " · ".join(neighbor(int(i), "") for i in PRE[number-1].split())
+    nav = [neighbor(number-1, "← "), "[All chapters](../../LEARNING.md)",
+           "[Topic](README.md)", "[Theory](../../THEORY.md)", neighbor(number+1, "Next ")]
+    line = " · ".join(filter(None, nav))
+    if needs:
+        line += "  |  Helpful first " + needs
+    notebook = path.name
+    run_url = f"https://colab.research.google.com/github/Dilawars9/molecular-optimization/blob/main/notebooks/{notebook}"
+    # The standalone notebook has its own navigation. Replace it in the topic view.
+    body = body.strip().split("\n\n", 2 if number >= 20 else 1)[-1]
+    run_links = f"[Open in Google Colab]({run_url}) · [Notebook](../../notebooks/{notebook})"
+    nested = f"{title}\n\n{line}\n\n{run_links}\n\n{body}"
+    if number == 19:
+        nested += "\n[Continue to Chapter 20](../modern-methods/20-hessian-products.md)\n"
+    save(folder / (path.stem + ".md"), nested.encode(), check)
     print(path.stem, len(book.cells), "cells,", count, "figures")
 
 
@@ -63,7 +119,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--run", action="store_true")
     group.add_argument("--check", action="store_true")
-    parser.add_argument("--only", choices=[f"{i:02d}" for i in range(1, 20)], default="")
+    parser.add_argument("--only", choices=[f"{i:02d}" for i in range(1, 34)], default="")
     args = parser.parse_args()
     for path in sorted((ROOT / "notebooks").glob(args.only + "*.ipynb")):
         chapter(path, args.run, args.check)
