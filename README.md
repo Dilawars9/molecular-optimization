@@ -315,3 +315,7 @@ python -m unittest discover -s tests
 Numerical libraries can change the last digits, eigenvector signs and precise search histories. A failed SCF calculation or a switch of electronic state needs investigation before interpreting a geometry step. The small basis sets keep the experiments practical. Compare computed geometries and frequencies within the specified model.
 
 [Annotated papers and implementation notes](REFERENCES.md) · [BibTeX](REFERENCES.bib) · [Return to the learning guide](#learning-guide)
+
+## Reuse and attribution
+
+Original code uses MIT. Original teaching text and figures use CC BY 4.0. See [scope, attribution and third-party material](LICENSE.md).
